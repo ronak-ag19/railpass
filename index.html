@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Railpass — Book train tickets</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<!-- Railpass: a fictional train-ticket booking app used as a Nowik demo codebase.
+     Not a real railway service. All data is mock. -->
+<header class="topbar">
+  <a class="brand" href="#/">🚆 Railpass</a>
+  <nav class="topnav">
+    <a href="#/" data-testid="nav-home">Home</a>
+    <a href="#/trips" data-testid="nav-trips">My trips</a>
+    <a href="#/alerts" data-testid="nav-alerts">Alerts</a>
+  </nav>
+  <button class="btn btn-ghost" data-testid="pnr-pill" onclick="location.hash='#/pnr'">Check PNR</button>
+</header>
+
+<main id="app"></main>
+
+<!-- ===== Screen templates (rendered by js/app.js on route change) ===== -->
+
+<template id="screen-home">
+  <section class="screen">
+    <div class="balance-card">
+      <div class="label">Where are you headed?</div>
+      <div class="big">Book your next journey</div>
+      <button class="btn btn-primary" data-testid="book-btn" style="margin-top:0" onclick="location.hash='#/book'">Book a ticket</button>
+    </div>
+
+    <h2 class="section-title">Upcoming trips</h2>
+    <div class="card" data-testid="home-trips"></div>
+
+    <h2 class="section-title">Saved travellers</h2>
+    <div class="card" data-testid="home-travellers"></div>
+  </section>
+</template>
+
+<template id="screen-book">
+  <section class="screen narrow">
+    <a class="back" href="#/">← Back</a>
+    <h1>Book a ticket</h1>
+    <p class="muted">Search trains and reserve a seat in a few steps.</p>
+    <div class="steps" id="bookSteps"></div>
+
+    <form id="bookForm" class="card form">
+      <div data-step="1">
+        <h3>Step 1 · Journey</h3>
+        <div class="two">
+          <div><label>From</label><select data-testid="book-from" id="bookFrom"></select></div>
+          <div><label>To</label><select data-testid="book-to" id="bookTo"></select></div>
+        </div>
+        <label>Date of travel</label>
+        <input data-testid="book-date" name="date" type="date" required>
+        <label>Travel class</label>
+        <select data-testid="book-class" id="bookClass"></select>
+        <button type="button" class="btn btn-primary" data-testid="book-next-1" onclick="bookNext(1)">Search trains</button>
+      </div>
+
+      <div data-step="2" hidden>
+        <h3>Step 2 · Select a train</h3>
+        <p class="muted">Pick a train for your journey.</p>
+        <div id="trainList"></div>
+        <button type="button" class="btn btn-primary" data-testid="book-next-2" onclick="bookNext(2)">Continue</button>
+      </div>
+
+      <div data-step="3" hidden>
+        <h3>Step 3 · Passenger details</h3>
+        <label>Full name</label>
+        <input data-testid="pax-name" name="paxName" placeholder="e.g. Asha Verma" required>
+        <div class="two">
+          <div><label>Age</label><input data-testid="pax-age" name="paxAge" type="number" min="1" placeholder="e.g. 32" required></div>
+          <div><label>Gender</label>
+            <select data-testid="pax-gender" id="paxGender">
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" data-testid="book-next-3" onclick="bookNext(3)">Continue</button>
+      </div>
+
+      <div data-step="4" hidden>
+        <h3>Step 4 · Review &amp; pay</h3>
+        <div id="bookReview"></div>
+        <button type="submit" class="btn btn-primary" data-testid="book-pay">Confirm &amp; Pay</button>
+      </div>
+    </form>
+  </section>
+</template>
+
+<template id="screen-pnr">
+  <section class="screen narrow">
+    <a class="back" href="#/">← Back</a>
+    <h1>Check PNR status</h1>
+    <p class="muted">Enter your 10-digit PNR to see your booking status.</p>
+    <form id="pnrForm" class="card form">
+      <label>PNR number</label>
+      <input data-testid="pnr-input" name="pnr" placeholder="e.g. 8425179630" required>
+      <button type="submit" class="btn btn-primary" data-testid="pnr-check">Check status</button>
+    </form>
+    <div id="pnrResult" data-testid="pnr-result"></div>
+  </section>
+</template>
+
+<template id="screen-alerts">
+  <section class="screen narrow">
+    <a class="back" href="#/">← Back</a>
+    <h1>Seat alerts</h1>
+    <p class="muted">Get notified when seats open up on a fully-booked train.</p>
+    <form id="alertForm" class="card form">
+      <label>Train</label>
+      <select data-testid="alert-train" id="alertTrain"></select>
+      <label>Class</label>
+      <select data-testid="alert-class" id="alertClass"></select>
+      <label>Date of travel</label>
+      <input data-testid="alert-date" name="date" type="date" required>
+      <button type="submit" class="btn btn-primary" data-testid="alert-submit">Set alert</button>
+    </form>
+    <h2 class="section-title">Active alerts</h2>
+    <div class="card" id="alertList" data-testid="alert-list"></div>
+  </section>
+</template>
+
+<template id="screen-trips">
+  <section class="screen narrow">
+    <a class="back" href="#/">← Back</a>
+    <h1>My trips</h1>
+    <div class="card" id="tripList" data-testid="trip-list"></div>
+  </section>
+</template>
+
+<!-- Success dialog shown after an action completes -->
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
